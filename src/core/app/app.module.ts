@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { configuration } from '../../config/configuration';
 import { UsersModule } from '../../modules/users/users.module';
+import { HealthModule } from '../health/health.module';
 
 @Module({
     imports: [
@@ -9,6 +10,7 @@ import { UsersModule } from '../../modules/users/users.module';
             isGlobal: true,
             load: [configuration],
         }),
+        HealthModule,
         UsersModule,
     ],
 })

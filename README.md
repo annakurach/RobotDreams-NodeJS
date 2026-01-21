@@ -1,3 +1,22 @@
+# Project setup
+
+```bash
+yarn install
+```
+
+# Compile and run the project
+
+```bash
+# development
+$ yarn start
+
+# watch mode
+$ yarn start:dev
+
+# production mode
+$ yarn build && yarn start:prod
+```
+
 # System Architecture Description
 This project is built on the principles of modularity, following the SOLID and loose coupling principles,
 which provides opportunities for more convenient system scaling.
@@ -54,5 +73,17 @@ but are not the "core" of the system:
 2. **Scalability:** the structure is ready for the growth of the number of modules without complicating understanding and cluttering the project structure.
 3. **Testability:** thanks to clear module boundaries, we can easily isolate components for writing tests.
 
+# Features
 
+## Endpoints for readiness and liveness probes
 
+Readiness and Liveness probe endpoints are used to monitor the health of a service in Kubernetes and similar environments: 
+Liveness checks confirm that the application process is running and not stuck (so the container can be restarted if it fails), 
+while Readiness checks ensure the application is fully initialized and ready to handle traffic 
+(for example, required dependencies like databases or caches are available).
+
+This service uses the @nestjs/terminus package, which is recommended in the Nest.js documentation https://docs.nestjs.com/recipes/terminus
+
+## Swagger documentation
+
+You can find Swagger UI on http://127.0.0.1:3000/api/v1/docs
