@@ -2,9 +2,21 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './core/app/app.module';
 import { ConfigService } from '@nestjs/config';
 import { addSwaggerConfiguration } from './core/swagger';
+import { RequestMethod, VersioningType } from '@nestjs/common';
 
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
+
+    app.setGlobalPrefix('api', {
+        exclude: [
+            { path: 'health/ready', method: RequestMethod.GET },
+            { path: 'health/live', method: RequestMethod.GET },
+        ],
+    });
+
+    app.enableVersioning({
+        type: VersioningType.URI,
+    });
 
     const configService = app.get(ConfigService);
 
