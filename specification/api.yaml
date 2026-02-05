@@ -1,0 +1,1917 @@
+openapi: 3.0.0
+info:
+  title: Robot Dreams NodeJS PRO
+  description: Robot Dreams NodeJS PRO project API specification
+  version: 0.0.1
+  contact: {}
+paths:
+  /health/ready:
+    get:
+      operationId: HealthController_readiness
+      parameters: []
+      responses:
+        '200':
+          description: The Health Check is successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  info:
+                    type: object
+                    example:
+                      database:
+                        status: up
+                    additionalProperties:
+                      type: object
+                      required:
+                        - status
+                      properties:
+                        status:
+                          type: string
+                      additionalProperties: true
+                    nullable: true
+                  error:
+                    type: object
+                    example: {}
+                    additionalProperties:
+                      type: object
+                      required:
+                        - status
+                      properties:
+                        status:
+                          type: string
+                      additionalProperties: true
+                    nullable: true
+                  details:
+                    type: object
+                    example:
+                      database:
+                        status: up
+                    additionalProperties:
+                      type: object
+                      required:
+                        - status
+                      properties:
+                        status:
+                          type: string
+                      additionalProperties: true
+        '503':
+          description: The Health Check is not successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  info:
+                    type: object
+                    example:
+                      database:
+                        status: up
+                    additionalProperties:
+                      type: object
+                      required:
+                        - status
+                      properties:
+                        status:
+                          type: string
+                      additionalProperties: true
+                    nullable: true
+                  error:
+                    type: object
+                    example:
+                      redis:
+                        status: down
+                        message: Could not connect
+                    additionalProperties:
+                      type: object
+                      required:
+                        - status
+                      properties:
+                        status:
+                          type: string
+                      additionalProperties: true
+                    nullable: true
+                  details:
+                    type: object
+                    example:
+                      database:
+                        status: up
+                      redis:
+                        status: down
+                        message: Could not connect
+                    additionalProperties:
+                      type: object
+                      required:
+                        - status
+                      properties:
+                        status:
+                          type: string
+                      additionalProperties: true
+      summary: Readiness probe
+      tags:
+        - Health
+  /health/live:
+    get:
+      operationId: HealthController_liveness
+      parameters: []
+      responses:
+        '200':
+          description: The Health Check is successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  info:
+                    type: object
+                    example:
+                      database:
+                        status: up
+                    additionalProperties:
+                      type: object
+                      required:
+                        - status
+                      properties:
+                        status:
+                          type: string
+                      additionalProperties: true
+                    nullable: true
+                  error:
+                    type: object
+                    example: {}
+                    additionalProperties:
+                      type: object
+                      required:
+                        - status
+                      properties:
+                        status:
+                          type: string
+                      additionalProperties: true
+                    nullable: true
+                  details:
+                    type: object
+                    example:
+                      database:
+                        status: up
+                    additionalProperties:
+                      type: object
+                      required:
+                        - status
+                      properties:
+                        status:
+                          type: string
+                      additionalProperties: true
+        '503':
+          description: The Health Check is not successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  info:
+                    type: object
+                    example:
+                      database:
+                        status: up
+                    additionalProperties:
+                      type: object
+                      required:
+                        - status
+                      properties:
+                        status:
+                          type: string
+                      additionalProperties: true
+                    nullable: true
+                  error:
+                    type: object
+                    example:
+                      redis:
+                        status: down
+                        message: Could not connect
+                    additionalProperties:
+                      type: object
+                      required:
+                        - status
+                      properties:
+                        status:
+                          type: string
+                      additionalProperties: true
+                    nullable: true
+                  details:
+                    type: object
+                    example:
+                      database:
+                        status: up
+                      redis:
+                        status: down
+                        message: Could not connect
+                    additionalProperties:
+                      type: object
+                      required:
+                        - status
+                      properties:
+                        status:
+                          type: string
+                      additionalProperties: true
+      summary: Liveness probe
+      tags:
+        - Health
+  /api/v1/users:
+    post:
+      description: Creating new user.
+      operationId: UsersController_create_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequestDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsersResponseDto'
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsersResponseDto'
+      summary: Create new user
+      tags:
+        - Users
+    get:
+      description: Getting users list.
+      operationId: UsersController_list_v1
+      parameters:
+        - name: q
+          required: false
+          in: query
+          schema:
+            example: will_smith@test.com
+            type: string
+        - name: isActive
+          required: false
+          in: query
+          schema:
+            example: true
+            type: boolean
+        - name: role
+          required: false
+          in: query
+          schema:
+            example: customer
+            type: string
+            enum:
+              - admin
+              - customer
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedResponseDto'
+                  - properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/UsersResponseDto'
+      summary: Get list of users
+      tags:
+        - Users
+  /api/v1/users/{id}:
+    get:
+      description: Getting user by id.
+      operationId: UsersController_getById_v1
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsersResponseDto'
+      summary: Get user by id
+      tags:
+        - Users
+    patch:
+      description: Updating user by id.
+      operationId: UsersController_update_v1
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequestDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsersResponseDto'
+      summary: Update user by id
+      tags:
+        - Users
+    delete:
+      description: Deleting user by id.
+      operationId: UsersController_delete_v1
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '204':
+          description: ''
+      summary: Delete user by id
+      tags:
+        - Users
+  /api/v1/categories:
+    post:
+      description: Creating new category.
+      operationId: CategoryController_create_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCategoryDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryService'
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponseDto'
+      summary: Create new category
+      tags:
+        - Category
+    get:
+      description: Getting categories list.
+      operationId: CategoryController_list_v1
+      parameters:
+        - name: q
+          required: false
+          in: query
+          schema:
+            example: Cat
+            type: string
+        - name: parentId
+          required: false
+          in: query
+          schema:
+            format: uuid
+            example: 123e4567-e89b-12d3-a456-426655440000
+            type: string
+        - name: limit
+          required: false
+          in: query
+          schema:
+            minimum: 0
+            example: 1
+            type: number
+        - name: offset
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            example: 3
+            type: number
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedResponseDto'
+                  - properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/CategoryResponseDto'
+      summary: Get list of categories
+      tags:
+        - Category
+  /api/v1/categories/{id}:
+    get:
+      description: Getting category by id.
+      operationId: CategoryController_findById_v1
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: Category id
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponseDto'
+      summary: Get category by id
+      tags:
+        - Category
+    patch:
+      description: Updating category by id.
+      operationId: CategoryController_update_v1
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: Category id
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCategoryDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponseDto'
+      summary: Update category by id
+      tags:
+        - Category
+    delete:
+      description: Deleting category by id.
+      operationId: CategoryController_delete_v1
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: Category id
+          schema:
+            type: string
+      responses:
+        '204':
+          description: ''
+      summary: Delete category by id
+      tags:
+        - Category
+  /api/v1/brands:
+    post:
+      description: Creating new brand.
+      operationId: BrandController_create_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBrandDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrandResponseDto'
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrandResponseDto'
+      summary: Create new brand
+      tags:
+        - Brand
+    get:
+      description: Getting brands list.
+      operationId: BrandController_list_v1
+      parameters:
+        - name: q
+          required: false
+          in: query
+          schema:
+            example: Grandorf
+            type: string
+        - name: limit
+          required: false
+          in: query
+          schema:
+            minimum: 0
+            example: 1
+            type: number
+        - name: offset
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            example: 3
+            type: number
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedResponseDto'
+                  - properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/BrandResponseDto'
+      summary: Get list of brands
+      tags:
+        - Brand
+  /api/v1/brands/{id}:
+    get:
+      description: Getting brand by id.
+      operationId: BrandController_findById_v1
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: Brand id
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrandResponseDto'
+      summary: Get brand by id
+      tags:
+        - Brand
+    patch:
+      description: Updating brand by id.
+      operationId: BrandController_update_v1
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: Brand id
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBrandDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrandResponseDto'
+      summary: Update brand by id
+      tags:
+        - Brand
+    delete:
+      description: Deleting brand by id.
+      operationId: BrandController_delete_v1
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: Brand id
+          schema:
+            type: string
+      responses:
+        '204':
+          description: ''
+      summary: Delete brand by id
+      tags:
+        - Brand
+  /api/v1/products/{productId}/images:
+    post:
+      description: Creating new product image.
+      operationId: ProductImageController_create_v1
+      parameters:
+        - name: productId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductImageDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductImageResponseDto'
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductImageResponseDto'
+      summary: Create new product image
+      tags:
+        - ProductImage
+    get:
+      description: Getting product images list.
+      operationId: ProductImageController_find_v1
+      parameters:
+        - name: productId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: limit
+          required: false
+          in: query
+          schema:
+            minimum: 0
+            example: 1
+            type: number
+        - name: offset
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            example: 3
+            type: number
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedResponseDto'
+                  - properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ProductImageResponseDto'
+      summary: Get list of product images
+      tags:
+        - ProductImage
+  /api/v1/products/{productId}/images/{id}:
+    get:
+      description: Getting product image by id
+      operationId: ProductImageController_findById_v1
+      parameters:
+        - name: productId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: ':id'
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          description: Product image id
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductImageResponseDto'
+      summary: Get product image by id
+      tags:
+        - ProductImage
+    patch:
+      description: Updating product image by id.
+      operationId: ProductImageController_update_v1
+      parameters:
+        - name: productId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          description: Product image id
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductImageDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductImageResponseDto'
+      summary: Update product image by id
+      tags:
+        - ProductImage
+    delete:
+      description: Deleting product image by id.
+      operationId: ProductImageController_delete_v1
+      parameters:
+        - name: productId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          description: Product image id
+          schema:
+            type: string
+      responses:
+        '204':
+          description: ''
+      summary: Delete product image by id
+      tags:
+        - ProductImage
+  /api/v1/products/{productId}/variants:
+    post:
+      description: Creating new product variant.
+      operationId: ProductVariantController_create_v1
+      parameters:
+        - name: productId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductVariantDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductVariantResponseDto'
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductVariantResponseDto'
+      summary: Create new product variant
+      tags:
+        - ProductVariant
+    get:
+      description: Getting product variants list.
+      operationId: ProductVariantController_find_v1
+      parameters:
+        - name: productId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: sku
+          required: false
+          in: query
+          schema:
+            example: SKU_123
+            type: string
+        - name: isActive
+          required: false
+          in: query
+          schema:
+            example: true
+            type: boolean
+        - name: offset
+          required: false
+          in: query
+          schema:
+            minimum: 0
+            example: 3
+            type: number
+        - name: limit
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            example: 3
+            type: number
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedResponseDto'
+                  - properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ProductVariantResponseDto'
+      summary: Get list of product variants
+      tags:
+        - ProductVariant
+  /api/v1/products/{productId}/variants/{id}:
+    get:
+      description: Getting product variant by id.
+      operationId: ProductVariantController_findById_v1
+      parameters:
+        - name: productId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          description: Product variant id
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductVariantResponseDto'
+      summary: Get product variant by id
+      tags:
+        - ProductVariant
+    patch:
+      description: Updating product variant by id.
+      operationId: ProductVariantController_update_v1
+      parameters:
+        - name: productId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          description: Product variant id
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProductVariantDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductVariantResponseDto'
+      summary: Update product variant by id
+      tags:
+        - ProductVariant
+    delete:
+      description: Deleting product variant by id.
+      operationId: ProductVariantController_delete_v1
+      parameters:
+        - name: productId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          description: Product variant id
+          schema:
+            type: string
+      responses:
+        '204':
+          description: ''
+      summary: Delete product variant by id
+      tags:
+        - ProductVariant
+  /api/v1/products:
+    post:
+      description: Creating new product.
+      operationId: ProductController_create_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponseDto'
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponseDto'
+      summary: Create new product
+      tags:
+        - Product
+    get:
+      description: Getting products list.
+      operationId: ProductController_find_v1
+      parameters:
+        - name: q
+          required: false
+          in: query
+          schema:
+            example: Dog Food
+            type: string
+        - name: limit
+          required: false
+          in: query
+          schema:
+            example: 10
+            type: number
+        - name: offset
+          required: false
+          in: query
+          schema:
+            example: 3
+            type: number
+        - name: categoryId
+          required: false
+          in: query
+          schema:
+            example: 123e4567-e89b-12d3-a456-426655440000
+            type: string
+        - name: brandId
+          required: false
+          in: query
+          schema:
+            example: 123e4567-e89b-12d3-a456-426655440000
+            type: string
+        - name: petType
+          required: false
+          in: query
+          schema:
+            example: dog
+            type: string
+            enum:
+              - cat
+              - dog
+              - bird
+              - fish
+              - other
+        - name: status
+          required: false
+          in: query
+          schema:
+            example: active
+            type: string
+            enum:
+              - active
+              - inactive
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedResponseDto'
+                  - properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ProductResponseDto'
+      summary: Get list of products
+      tags:
+        - Product
+    delete:
+      description: Deleting product by id.
+      operationId: ProductController_delete_v1
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: Product id
+          schema:
+            type: string
+      responses:
+        '204':
+          description: ''
+      summary: Delete product by id
+      tags:
+        - Product
+  /api/v1/products/{id}:
+    get:
+      description: Getting product by id.
+      operationId: ProductController_findById_v1
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: Product id
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponseDto'
+      summary: Get product by id
+      tags:
+        - Product
+    patch:
+      description: Updating product by id.
+      operationId: ProductController_update_v1
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: Product id
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponseDto'
+      summary: Update product by id
+      tags:
+        - Product
+  /api/v1/orders:
+    get:
+      description: Getting orders list.
+      operationId: OrderController_list_v1
+      parameters:
+        - name: status
+          required: false
+          in: query
+          schema:
+            type: string
+            enum:
+              - draft
+              - pending
+              - completed
+              - cancelled
+              - rejected
+        - name: userId
+          required: false
+          in: query
+          schema:
+            format: uuid
+            example: 123e4567-e89b-12d3-a456-426655440000
+            type: string
+        - name: offset
+          required: false
+          in: query
+          schema:
+            minimum: 0
+            example: 0
+            type: number
+        - name: limit
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            example: 10
+            type: number
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedResponseDto'
+                  - properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/OrderResponseDto'
+      summary: Get list of orders
+      tags:
+        - Order
+  /api/v1/orders/{id}:
+    get:
+      description: Getting order by id.
+      operationId: OrderController_getById_v1
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: Order id
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponseDto'
+      summary: Get order by id
+      tags:
+        - Order
+  /api/v1/orders/{id}/status:
+    patch:
+      description: Changing order status.
+      operationId: OrderController_changeStatus_v1
+      parameters:
+        - name: id
+          required: true
+          in: path
+          description: Order id
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateOrderStatusDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponseDto'
+      summary: Change order status
+      tags:
+        - Order
+tags: []
+servers:
+  - url: http://127.0.0.1:3027
+    description: Local server address
+components:
+  schemas:
+    CreateUserRequestDto:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          example: will_smith@test.com
+        password:
+          type: string
+          minLength: 8
+          maxLength: 20
+          example: hdtsg39*sij1
+        firstName:
+          type: string
+          example: Will
+        lastName:
+          type: string
+          example: Smith
+        role:
+          type: string
+          enum:
+            - admin
+            - customer
+          example: customer
+        isActive:
+          type: boolean
+          example: true
+      required:
+        - email
+        - password
+        - firstName
+        - lastName
+    UsersResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          example: 5785ff2f3c1eaf576d8b456d
+        firstName:
+          type: string
+          example: Will
+        lastName:
+          type: string
+          example: Smith
+        email:
+          type: string
+          example: will_smith@global.com
+        isActive:
+          type: boolean
+          example: true
+        role:
+          enum:
+            - admin
+            - customer
+          type: string
+          example: customer
+      required:
+        - id
+        - firstName
+        - lastName
+        - email
+        - isActive
+        - role
+    PaginatedResponseDto:
+      type: object
+      properties:
+        total:
+          type: number
+          example: 100
+          description: Total number of items
+        limit:
+          type: number
+          example: 10
+        offset:
+          type: number
+          example: 0
+        items:
+          description: List of items
+          type: array
+          items:
+            type: array
+      required:
+        - total
+        - limit
+        - offset
+        - items
+    UpdateUserRequestDto:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          example: will_smith@test.com
+        password:
+          type: string
+          minLength: 8
+          maxLength: 20
+          example: hdtsg39*sij1
+        firstName:
+          type: string
+          example: Will
+        lastName:
+          type: string
+          example: Smith
+        role:
+          type: string
+          enum:
+            - admin
+            - customer
+          example: customer
+        isActive:
+          type: boolean
+          example: true
+    CreateCategoryDto:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 100
+          example: Cat
+        slug:
+          type: string
+          minLength: 3
+          maxLength: 100
+          pattern: /^[a-z0-9-]+(?:-[a-z0-9]+)*$/
+          example: cat
+        parentId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426655440000
+      required:
+        - name
+        - slug
+    CategoryService:
+      type: object
+      properties: {}
+    CategoryResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          example: 123e4567-e89b-12d3-a456-426655440000
+        name:
+          type: string
+          example: Cat
+        slug:
+          type: string
+          example: cat
+      required:
+        - id
+        - name
+        - slug
+    UpdateCategoryDto:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 100
+          example: Cat
+        slug:
+          type: string
+          minLength: 3
+          maxLength: 100
+          pattern: /^[a-z0-9-]+(?:-[a-z0-9]+)*$/
+          example: cat
+        parentId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426655440000
+    CreateBrandDto:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 100
+          example: Grandorf
+        slug:
+          type: string
+          minLength: 3
+          maxLength: 100
+          pattern: /^[a-z0-9-]+(?:-[a-z0-9]+)*$/
+          example: grandorf
+        description:
+          type: string
+          example: >-
+            Discover now Grandorf, holistic and hypoallergenic food for cats &
+            dogs
+        logoUrl:
+          type: string
+          format: uri
+          example: https://example.com/logo.png
+      required:
+        - name
+        - slug
+    BrandResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          example: 123e4567-e89b-12d3-a456-426655440000
+        name:
+          type: string
+          example: Grandorf
+        slug:
+          type: string
+          example: grandorf
+        logoUrl:
+          type: string
+          example: https://example.com/logo.png
+        description:
+          type: string
+          example: >-
+            Discover now Grandorf, holistic and hypoallergenic food for cats &
+            dogs
+      required:
+        - id
+        - name
+        - slug
+    UpdateBrandDto:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 100
+          example: Grandorf
+        slug:
+          type: string
+          minLength: 3
+          maxLength: 100
+          pattern: /^[a-z0-9-]+(?:-[a-z0-9]+)*$/
+          example: grandorf
+        description:
+          type: string
+          example: >-
+            Discover now Grandorf, holistic and hypoallergenic food for cats &
+            dogs
+        logoUrl:
+          type: string
+          format: uri
+          example: https://example.com/logo.png
+    CreateProductImageDto:
+      type: object
+      properties:
+        url:
+          type: string
+        sort:
+          type: number
+          minimum: 0
+      required:
+        - url
+    ProductImageResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          example: 123e4567-e89b-12d3-a456-426655440000
+        url:
+          type: string
+          example: https://example.com/image.jpg
+        sort:
+          type: number
+          example: 0
+      required:
+        - id
+        - url
+        - sort
+    CreateProductVariantDto:
+      type: object
+      properties:
+        price:
+          type: string
+          pattern: /^\d+(\.\d{1,2})?$/
+          example: '100.0'
+        sku:
+          type: string
+          minLength: 2
+          maxLength: 64
+          pattern: /^[A-Z0-9_-]+$/i
+          example: SKU_123
+        attributes:
+          type: object
+          example:
+            color: red
+        isActive:
+          type: boolean
+          example: true
+      required:
+        - price
+        - sku
+    ProductVariantResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          example: 123e4567-e89b-12d3-a456-426655440000
+        price:
+          type: string
+          example: '100.0'
+        sku:
+          type: string
+          example: SKU_123
+        isActive:
+          type: boolean
+          example: true
+        attributes:
+          type: object
+          example:
+            color: red
+      required:
+        - id
+        - price
+        - sku
+        - isActive
+    UpdateProductVariantDto:
+      type: object
+      properties:
+        price:
+          type: string
+          pattern: /^\d+(\.\d{1,2})?$/
+          example: '100.0'
+        sku:
+          type: string
+          minLength: 2
+          maxLength: 64
+          pattern: /^[A-Z0-9_-]+$/i
+          example: SKU_123
+        attributes:
+          type: object
+          example:
+            color: red
+        isActive:
+          type: boolean
+          example: true
+    CreateProductDto:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Dog Food
+        brandId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426655440000
+        categoryId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426655440000
+        petType:
+          enum:
+            - cat
+            - dog
+            - bird
+            - fish
+            - other
+          type: string
+          example: dog
+        description:
+          type: string
+          example: Dog Food description
+        status:
+          enum:
+            - active
+            - inactive
+          type: string
+          example: active
+      required:
+        - name
+        - brandId
+        - categoryId
+        - petType
+    ProductResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          example: 123e4567-e89b-12d3-a456-426655440000
+        name:
+          type: string
+          example: Dog Food
+        description:
+          type: string
+          example: Dog Food
+        petType:
+          enum:
+            - cat
+            - dog
+            - bird
+            - fish
+            - other
+          type: string
+          example: dog
+        status:
+          enum:
+            - active
+            - inactive
+          type: string
+          example: active
+      required:
+        - id
+        - name
+        - description
+        - petType
+        - status
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        passwordHash:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          type: string
+          enum:
+            - admin
+            - customer
+        isActive:
+          type: boolean
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+      required:
+        - id
+        - email
+        - passwordHash
+        - firstName
+        - lastName
+        - role
+        - isActive
+    Order:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        status:
+          type: string
+          enum:
+            - draft
+            - pending
+            - completed
+            - cancelled
+            - rejected
+        itemsTotal:
+          type: string
+        shippingTotal:
+          type: string
+        orderTotal:
+          type: string
+        shippingAddress:
+          type: object
+        comment:
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+        - id
+        - userId
+        - status
+        - itemsTotal
+        - shippingTotal
+        - orderTotal
+        - createdAt
+        - updatedAt
+        - items
+        - user
+    Category:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        parentId:
+          type: string
+        parent:
+          $ref: '#/components/schemas/Category'
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+      required:
+        - id
+        - name
+        - slug
+    Brand:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        logoUrl:
+          type: string
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+      required:
+        - id
+        - name
+        - slug
+    ProductImage:
+      type: object
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+        sort:
+          type: number
+        productId:
+          type: string
+        product:
+          $ref: '#/components/schemas/Product'
+      required:
+        - id
+        - url
+        - sort
+        - productId
+        - product
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        petType:
+          type: string
+          enum:
+            - cat
+            - dog
+            - bird
+            - fish
+            - other
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+        categoryId:
+          type: string
+        brandId:
+          type: string
+        category:
+          $ref: '#/components/schemas/Category'
+        brand:
+          $ref: '#/components/schemas/Brand'
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImage'
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariant'
+      required:
+        - id
+        - name
+        - petType
+        - status
+        - categoryId
+        - brandId
+        - category
+        - brand
+    ProductVariant:
+      type: object
+      properties:
+        id:
+          type: string
+        sku:
+          type: string
+        productId:
+          type: string
+        price:
+          type: string
+        attributes:
+          type: object
+        isActive:
+          type: boolean
+        stock:
+          type: number
+        product:
+          $ref: '#/components/schemas/Product'
+        orderItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+      required:
+        - id
+        - sku
+        - productId
+        - price
+        - attributes
+        - isActive
+        - stock
+        - product
+        - orderItems
+    OrderItem:
+      type: object
+      properties:
+        id:
+          type: string
+        orderId:
+          type: string
+        variantId:
+          type: string
+        quantity:
+          type: number
+        unitPrice:
+          type: string
+        lineTotal:
+          type: string
+        order:
+          $ref: '#/components/schemas/Order'
+        variant:
+          $ref: '#/components/schemas/ProductVariant'
+      required:
+        - id
+        - orderId
+        - variantId
+        - quantity
+        - unitPrice
+        - lineTotal
+        - order
+        - variant
+    OrderResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          example: 123e4567-e89b-12d3-a456-426655440000
+        userId:
+          type: string
+          example: 123e4567-e89b-12d3-a456-426655440000
+        status:
+          type: string
+          enum:
+            - draft
+            - pending
+            - completed
+            - cancelled
+            - rejected
+          example: pending
+        itemsTotal:
+          type: string
+          example: '123.45'
+        shippingTotal:
+          type: string
+          example: '123.45'
+        orderTotal:
+          type: string
+          example: '123.45'
+        shippingAddress:
+          type: string
+          example: Myru Avenue, 31, 987
+        comment:
+          type: string
+          example: My comment for the order
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+      required:
+        - id
+        - userId
+        - status
+        - itemsTotal
+        - shippingTotal
+        - orderTotal
+        - items
+    UpdateOrderStatusDto:
+      type: object
+      properties:
+        status:
+          enum:
+            - draft
+            - pending
+            - completed
+            - cancelled
+            - rejected
+          type: string
+      required:
+        - status
