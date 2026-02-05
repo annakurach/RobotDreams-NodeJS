@@ -24,7 +24,7 @@ async function bootstrap() {
     const environment = configService.get<string>('app.env');
     const service = configService.get<string>('app.serviceName');
 
-    addSwaggerConfiguration(app, port);
+    await addSwaggerConfiguration(app, port);
 
     await app.listen(port);
 
