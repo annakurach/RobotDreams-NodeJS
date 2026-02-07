@@ -63,18 +63,6 @@ export class OrderRepository extends BaseRepository<Order> {
             .skip(offset)
             .getRawMany<{ id: string }>();
 
-        console.log(
-            'first query',
-            baseQb
-                .clone()
-                .select('o.id', 'id')
-                .orderBy('o.createdAt', 'DESC')
-                .addOrderBy('o.id', 'DESC')
-                .take(limit)
-                .skip(offset)
-                .getQueryAndParameters(),
-        );
-
         const ids = idRows.map((r) => r.id);
 
         if (ids.length === 0) {
@@ -90,17 +78,6 @@ export class OrderRepository extends BaseRepository<Order> {
             .orderBy(`CASE o.id ${orderByCase} END`)
             .addOrderBy('oi.id', 'ASC')
             .getMany();
-
-        console.log(
-            'second query',
-            repo
-                .createQueryBuilder('o')
-                .leftJoinAndSelect('o.items', 'oi')
-                .where('o.id IN (:...ids)', { ids })
-                .orderBy(`CASE o.id ${orderByCase} END`)
-                .addOrderBy('oi.id', 'ASC')
-                .getQueryAndParameters(),
-        );
 
         return { items, total, limit, offset };
     }

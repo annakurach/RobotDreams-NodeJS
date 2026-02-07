@@ -56,7 +56,6 @@ export class OrderController {
     ): Promise<OrderResponseDto> {
         try {
             const data = this.mapper.mapForCreating(dto);
-
             const result = await this.service.create(data, idempotencyKey);
 
             response.status(result.isDuplicate ? HttpStatus.OK : HttpStatus.CREATED);
@@ -80,8 +79,8 @@ export class OrderController {
     @HttpCode(HttpStatus.OK)
     public async list(@Query() dto: FindOrderFilterDto): Promise<PaginatedResponseDto<OrderResponseDto>> {
         const filter = this.mapper.mapForFiltering(dto);
-
         const orders = await this.service.find(filter);
+
         return this.mapper.mapCollectionForResponse(orders);
     }
 
