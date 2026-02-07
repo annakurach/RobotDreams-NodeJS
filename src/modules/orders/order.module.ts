@@ -6,10 +6,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { OrderItem } from './entities/order-item.entity';
 import { Order } from './entities/order.entity';
 import { OrderService } from './services/order.service';
+import { OrderItemRepository } from './repositories/order-item.repository';
+import { CatalogModule } from '../catalog/catalog.module';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([Order, OrderItem])],
+    imports: [TypeOrmModule.forFeature([Order, OrderItem]), CatalogModule],
     controllers: [OrderController],
-    providers: [OrderRepository, OrderMapper, OrderService],
+    providers: [OrderRepository, OrderMapper, OrderService, OrderItemRepository],
 })
 export class OrderModule {}

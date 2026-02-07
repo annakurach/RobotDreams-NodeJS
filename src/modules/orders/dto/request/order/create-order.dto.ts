@@ -1,4 +1,4 @@
-import { IsArray, IsInt, IsOptional, IsString, IsUUID, Min, ValidateNested } from 'class-validator';
+import { IsArray, IsInt, IsObject, IsOptional, IsString, IsUUID, Min, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -24,10 +24,10 @@ export class CreateOrderDto {
     @Type((): typeof CreateOrderItemDto => CreateOrderItemDto)
     items: CreateOrderItemDto[];
 
-    @ApiPropertyOptional({ type: String, example: 'Myru Avenue, 31, 987' })
+    @ApiPropertyOptional({ type: Object, example: { street: 'Myru Avenue', city: 'Chernihiv', postalCode: '14000' } })
     @IsOptional()
-    @IsString()
-    shippingAddress?: string;
+    @IsObject()
+    shippingAddress?: Record<string, any>;
 
     @ApiPropertyOptional({ type: String, example: 'My comment for the order' })
     @IsOptional()
