@@ -52,6 +52,6 @@ import { ProductMapper } from './mappers/product.mapper';
         ProductVariantController,
         ProductController,
     ],
-    exports: [],
+    exports: [ProductVariantRepository],
 })
 export class CatalogModule {}

@@ -1095,6 +1095,38 @@ paths:
       tags:
         - Product
   /api/v1/orders:
+    post:
+      description: Creating new order.
+      operationId: OrderController_create_v1
+      parameters:
+        - name: Idempotency-Key
+          required: true
+          in: header
+          description: Idempotency-Key
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponseDto'
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponseDto'
+      summary: Create new order
+      tags:
+        - Order
     get:
       description: Getting orders list.
       operationId: OrderController_list_v1
@@ -1116,6 +1148,20 @@ paths:
           schema:
             format: uuid
             example: 123e4567-e89b-12d3-a456-426655440000
+            type: string
+        - name: dateFrom
+          required: false
+          in: query
+          schema:
+            format: date-time
+            example: '2021-01-01T00:00:00.000Z'
+            type: string
+        - name: dateTo
+          required: false
+          in: query
+          schema:
+            format: date-time
+            example: '2021-01-01T00:00:00.000Z'
             type: string
         - name: offset
           required: false
@@ -1608,6 +1654,43 @@ components:
         - description
         - petType
         - status
+    CreateOrderItemDto:
+      type: object
+      properties:
+        variantId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426655440000
+        quantity:
+          type: number
+          minimum: 1
+          example: 1
+      required:
+        - variantId
+        - quantity
+    CreateOrderDto:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+          example: 123e4567-e89b-12d3-a456-426655440000
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateOrderItemDto'
+        shippingAddress:
+          type: object
+          example:
+            street: Myru Avenue
+            city: Chernihiv
+            postalCode: '14000'
+        comment:
+          type: string
+          example: My comment for the order
+      required:
+        - userId
+        - items
     User:
       type: object
       properties:
@@ -1664,6 +1747,8 @@ components:
         shippingAddress:
           type: object
         comment:
+          type: string
+        idempotencyKey:
           type: string
         createdAt:
           format: date-time
@@ -1885,8 +1970,11 @@ components:
           type: string
           example: '123.45'
         shippingAddress:
-          type: string
-          example: Myru Avenue, 31, 987
+          type: object
+          example:
+            street: Myru Avenue
+            city: Chernihiv
+            postalCode: '14000'
         comment:
           type: string
           example: My comment for the order

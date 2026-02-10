@@ -1,5 +1,7 @@
 import dataSource from '../data-source';
 
+import { randomUUID } from 'crypto';
+
 import { User } from '../../modules/users/user.entity';
 import { Brand } from '../../modules/catalog/entities/brand.entity';
 import { Category } from '../../modules/catalog/entities/category.entity';
@@ -18,19 +20,76 @@ function money(n: number): string {
     return n.toFixed(2);
 }
 
+function randInt(min: number, max: number): number {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function pick<T>(arr: T[]): T {
+    return arr[randInt(0, arr.length - 1)];
+}
+
+function shuffle<T>(arr: T[]): T[] {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function randomDateInLastDays(days: number): Date {
+    const now = Date.now();
+    const delta = randInt(0, days * 24 * 60 * 60 * 1000);
+    return new Date(now - delta);
+}
+
+function randomComment(): string | null {
+    const comments = [
+        null,
+        'Please call before delivery',
+        'Leave near the door',
+        'No rush, deliver anytime',
+        'Gift wrap if possible',
+        'Fragile items',
+    ];
+    return pick(comments);
+}
+
+function randomAddress(): Record<string, any> {
+    const cities = ['Kyiv', 'Lviv', 'Odesa', 'Dnipro', 'Kharkiv'];
+    return {
+        city: pick(cities),
+        street: `Street ${randInt(1, 50)}`,
+        house: `${randInt(1, 200)}`,
+        zip: `${randInt(10000, 99999)}`,
+    };
+}
+
 async function truncateAll(): Promise<void> {
     await dataSource.query(`
-        TRUNCATE TABLE
-            "order_items",
-            "orders",
-            "product_images",
-            "product_variants",
-            "products",
-            "categories",
-            "brands",
-            "users"
-        RESTART IDENTITY CASCADE;
-    `);
+    TRUNCATE TABLE
+      "order_items",
+      "orders",
+      "product_images",
+      "product_variants",
+      "products",
+      "categories",
+      "brands",
+      "users"
+    RESTART IDENTITY CASCADE;
+  `);
+}
+
+async function bulkInsertInChunks<T>(
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+    entity: { new (): T } | Function,
+    rows: Partial<T>[],
+    chunkSize = 2000,
+): Promise<void> {
+    for (let i = 0; i < rows.length; i += chunkSize) {
+        const chunk = rows.slice(i, i + chunkSize);
+        await dataSource.getRepository(entity).insert(chunk);
+    }
 }
 
 export async function runDevSeed(): Promise<void> {
@@ -45,8 +104,6 @@ export async function runDevSeed(): Promise<void> {
         const productRepo = dataSource.getRepository(Product);
         const variantRepo = dataSource.getRepository(ProductVariant);
         const imageRepo = dataSource.getRepository(ProductImage);
-        const orderRepo = dataSource.getRepository(Order);
-        const orderItemRepo = dataSource.getRepository(OrderItem);
 
         const admin = await userRepo.save(
             userRepo.create({
@@ -59,16 +116,24 @@ export async function runDevSeed(): Promise<void> {
             }),
         );
 
-        const customer = await userRepo.save(
-            userRepo.create({
-                email: 'customer@example.com',
-                passwordHash: '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92',
-                firstName: 'Jane',
-                lastName: 'Doe',
-                role: UserRole.CUSTOMER,
-                isActive: true,
-            }),
-        );
+        const USERS_COUNT = 60;
+        const ORDERS_PER_USER_MIN = 20;
+        const ORDERS_PER_USER_MAX = 60;
+
+        const customers: User[] = [];
+        for (let i = 1; i <= USERS_COUNT; i++) {
+            customers.push(
+                userRepo.create({
+                    email: `customer${i}@example.com`,
+                    passwordHash: '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92',
+                    firstName: `Jane${i}`,
+                    lastName: `Doe${i}`,
+                    role: UserRole.CUSTOMER,
+                    isActive: true,
+                }),
+            );
+        }
+        await userRepo.save(customers);
 
         const pawFuel = await brandRepo.save(
             brandRepo.create({
@@ -92,19 +157,10 @@ export async function runDevSeed(): Promise<void> {
         const dogFood = await categoryRepo.save(categoryRepo.create({ name: 'Dog Food', slug: 'dog-food' }));
 
         const wetCatFood = await categoryRepo.save(
-            categoryRepo.create({
-                name: 'Wet Cat Food',
-                slug: 'wet-cat-food',
-                parentId: catFood.id,
-            }),
+            categoryRepo.create({ name: 'Wet Cat Food', slug: 'wet-cat-food', parentId: catFood.id }),
         );
-
         const dryDogFood = await categoryRepo.save(
-            categoryRepo.create({
-                name: 'Dry Dog Food',
-                slug: 'dry-dog-food',
-                parentId: dogFood.id,
-            }),
+            categoryRepo.create({ name: 'Dry Dog Food', slug: 'dry-dog-food', parentId: dogFood.id }),
         );
 
         const tuna = await productRepo.save(
@@ -140,35 +196,46 @@ export async function runDevSeed(): Promise<void> {
             }),
         );
 
-        const vTuna = await variantRepo.save(
-            variantRepo.create({
-                sku: 'PF-CAT-TUNA-85G',
-                productId: tuna.id,
-                price: money(2.49),
-                attributes: { size: '85g', flavor: 'tuna' },
-                isActive: true,
-            }),
-        );
+        const vTuna = [
+            await variantRepo.save(
+                variantRepo.create({
+                    sku: 'PF-CAT-TUNA-85G',
+                    productId: tuna.id,
+                    price: money(2.49),
+                    attributes: { size: '85g', flavor: 'tuna' },
+                    isActive: true,
+                    stock: 100000,
+                }),
+            ),
+        ];
 
-        const vBeef = await variantRepo.save(
-            variantRepo.create({
-                sku: 'PF-DOG-BEEF-2KG',
-                productId: beef.id,
-                price: money(19.99),
-                attributes: { size: '2kg', flavor: 'beef' },
-                isActive: true,
-            }),
-        );
+        const vBeef = [
+            await variantRepo.save(
+                variantRepo.create({
+                    sku: 'PF-DOG-BEEF-2KG',
+                    productId: beef.id,
+                    price: money(19.99),
+                    attributes: { size: '2kg', flavor: 'beef' },
+                    isActive: true,
+                    stock: 100000,
+                }),
+            ),
+        ];
 
-        await variantRepo.save(
-            variantRepo.create({
-                sku: 'AV-FISH-FLAKES-250ML',
-                productId: flakes.id,
-                price: money(6.5),
-                attributes: { volume: '250ml', type: 'flakes' },
-                isActive: true,
-            }),
-        );
+        const vFlakes = [
+            await variantRepo.save(
+                variantRepo.create({
+                    sku: 'AV-FISH-FLAKES-250ML',
+                    productId: flakes.id,
+                    price: money(6.5),
+                    attributes: { volume: '250ml', type: 'flakes' },
+                    isActive: true,
+                    stock: 100000,
+                }),
+            ),
+        ];
+
+        const variants = [...vTuna, ...vBeef, ...vFlakes];
 
         await imageRepo.save(
             imageRepo.create([
@@ -178,49 +245,77 @@ export async function runDevSeed(): Promise<void> {
             ]),
         );
 
-        const order = await orderRepo.save(
-            orderRepo.create({
-                userId: customer.id,
-                status: OrderStatus.PENDING,
-                itemsTotal: money(0),
-                shippingTotal: money(0),
-                orderTotal: money(0),
-                shippingAddress: { city: 'Kyiv', street: 'Example street', house: '10', zip: '01001' },
-                comment: 'Local dev seed order',
-            }),
-        );
+        const ordersToInsert: Partial<Order>[] = [];
+        const orderItemsToInsert: Partial<OrderItem>[] = [];
 
-        const items = await orderItemRepo.save(
-            orderItemRepo.create([
-                {
-                    orderId: order.id,
-                    variantId: vTuna.id,
-                    quantity: 2,
-                    unitPrice: vTuna.price,
-                    lineTotal: money(Number(vTuna.price) * 2),
-                },
-                {
-                    orderId: order.id,
-                    variantId: vBeef.id,
-                    quantity: 1,
-                    unitPrice: vBeef.price,
-                    lineTotal: money(Number(vBeef.price) * 1),
-                },
-            ]),
-        );
+        const STATUSES: OrderStatus[] = [
+            OrderStatus.PENDING,
+            OrderStatus.COMPLETED,
+            OrderStatus.CANCELLED,
+            OrderStatus.REJECTED,
+            OrderStatus.DRAFT,
+        ];
 
-        const itemsTotal = items.reduce((s, it) => s + Number(it.lineTotal), 0);
-        const shippingTotal = 5;
-        await orderRepo.update(
-            { id: order.id },
-            {
-                itemsTotal: money(itemsTotal),
-                shippingTotal: money(shippingTotal),
-                orderTotal: money(itemsTotal + shippingTotal),
-            },
-        );
+        const LOOKBACK_DAYS = 90;
+        const ITEMS_PER_ORDER_MIN = 1;
+        const ITEMS_PER_ORDER_MAX = 4;
+
+        for (const customer of customers) {
+            const ordersCount = randInt(ORDERS_PER_USER_MIN, ORDERS_PER_USER_MAX);
+
+            for (let k = 0; k < ordersCount; k++) {
+                const orderId = randomUUID();
+                const createdAt = randomDateInLastDays(LOOKBACK_DAYS);
+                const status = pick(STATUSES);
+
+                const shippingTotal = pick([0, 0, 0, 5, 7, 10]);
+                const itemsCount = randInt(ITEMS_PER_ORDER_MIN, ITEMS_PER_ORDER_MAX);
+
+                const pickedVariants = shuffle(variants).slice(0, itemsCount);
+
+                let itemsTotalNum = 0;
+
+                for (const v of pickedVariants) {
+                    const qty = randInt(1, 4);
+                    const unitPriceNum = Number(v.price);
+                    const lineTotalNum = unitPriceNum * qty;
+
+                    itemsTotalNum += lineTotalNum;
+
+                    orderItemsToInsert.push({
+                        id: randomUUID(),
+                        orderId,
+                        variantId: v.id,
+                        quantity: qty,
+                        unitPrice: money(unitPriceNum),
+                        lineTotal: money(lineTotalNum),
+                    });
+                }
+
+                const orderTotalNum = itemsTotalNum + shippingTotal;
+
+                ordersToInsert.push({
+                    id: orderId,
+                    userId: customer.id,
+                    status,
+                    itemsTotal: money(itemsTotalNum),
+                    shippingTotal: money(shippingTotal),
+                    orderTotal: money(orderTotalNum),
+                    shippingAddress: randomAddress(),
+                    comment: randomComment() ?? undefined,
+                    createdAt,
+                    updatedAt: createdAt,
+                });
+            }
+        }
+
+        await bulkInsertInChunks(Order, ordersToInsert, 2000);
+        await bulkInsertInChunks(OrderItem, orderItemsToInsert, 5000);
 
         void admin;
+        console.log(
+            `Seeded: users=${customers.length + 1}, orders=${ordersToInsert.length}, items=${orderItemsToInsert.length}`,
+        );
     } finally {
         await dataSource.destroy();
     }
@@ -228,9 +323,7 @@ export async function runDevSeed(): Promise<void> {
 
 if (require.main === module) {
     runDevSeed()
-        .then(() => {
-            console.log('Dev seed finished (reset + insert).');
-        })
+        .then(() => console.log('Dev seed finished (reset + insert).'))
         .catch((e) => {
             console.error('Dev seed failed:', e);
             process.exitCode = 1;

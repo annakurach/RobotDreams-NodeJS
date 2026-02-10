@@ -5,8 +5,19 @@ import { OrderResponseDto } from '../dto/response/order-response.dto';
 import { Paginated } from '../../catalog/interfaces/paginated.interface';
 import { PaginatedResponseDto } from '../../../core/app/dto/response/paginated-response.dto';
 import { UpdateOrderStatusDto } from '../dto/request/order/update-order-status.dto';
+import { CreateOrderDto } from '../dto/request/order/create-order.dto';
+import { CreateOrder } from '../interfaces/create-order.interface';
 
 export class OrderMapper {
+    public mapForCreating(dto: CreateOrderDto): CreateOrder {
+        return <CreateOrder>{
+            userId: dto.userId,
+            items: dto.items,
+            shippingAddress: dto.shippingAddress,
+            comment: dto.comment,
+        };
+    }
+
     public mapForUpdating(dto: UpdateOrderStatusDto): Partial<Order> {
         return <Partial<Order>>{
             status: dto.status,
@@ -17,6 +28,8 @@ export class OrderMapper {
         return <FindOrderFilter>{
             userId: dto.userId,
             status: dto.status,
+            dateFrom: dto.dateFrom,
+            dateTo: dto.dateTo,
             limit: dto.limit,
             offset: dto.offset,
         };

@@ -21,8 +21,8 @@ export class OrderResponseDto {
     @ApiProperty({ type: String, example: '123.45' })
     orderTotal: string;
 
-    @ApiPropertyOptional({ type: String, example: 'Myru Avenue, 31, 987' })
-    shippingAddress?: string;
+    @ApiPropertyOptional({ type: Object, example: { street: 'Myru Avenue', city: 'Chernihiv', postalCode: '14000' } })
+    shippingAddress?: Record<string, any>;
 
     @ApiPropertyOptional({ type: String, example: 'My comment for the order' })
     comment?: string;

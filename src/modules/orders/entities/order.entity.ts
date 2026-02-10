@@ -3,11 +3,14 @@ import { OrderStatus } from '../enums/order-status.enum';
 import { OrderItem } from './order-item.entity';
 import { User } from '../../users/user.entity';
 
+@Index(['status', 'createdAt'])
+@Index(['userId', 'createdAt'])
 @Entity({ name: 'orders' })
 export class Order {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
+    @Index()
     @Column({ type: 'uuid', name: 'user_id' })
     userId: string;
 
@@ -30,6 +33,11 @@ export class Order {
     @Column({ type: 'text', nullable: true })
     comment?: string;
 
+    @Index({ unique: true })
+    @Column({ type: 'varchar', nullable: true, name: 'idempotency_key' })
+    idempotencyKey?: string;
+
+    @Index()
     @Column({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP', name: 'created_at' })
     createdAt: Date;
 
